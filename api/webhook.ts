@@ -21,7 +21,7 @@ import {
   submitJoke,
   topPlayers,
 } from '../lib/db.ts';
-import { MAX_JOKE_LENGTH, PACK_PRICE, dayKey } from '../lib/game.ts';
+import { MAX_JOKE_LENGTH, PACK_PRICE } from '../lib/game.ts';
 import { LORE, TEXTS, pickRoast, rollEvent, tierFor } from '../lib/memes.ts';
 import { estimateScore, jokeHash } from '../lib/rate.ts';
 import { answerCallbackQuery, sendMessage, type InlineButton } from '../lib/telegram.ts';
@@ -124,7 +124,7 @@ async function replyJoke(
     return;
   }
 
-  const player = await ensurePlayer(tgId, username);
+  await ensurePlayer(tgId, username);
   const history = await getRecentJokeTexts(tgId);
   const { score } = estimateScore(text, history);
 
@@ -167,7 +167,6 @@ async function replyJoke(
   if (result.jokesLeft <= 3) lines.push(`шуток на сегодня осталось: ${result.jokesLeft}`);
 
   await sendMessage(chatId, lines.join('\n'));
-  void player;
 }
 
 async function handlePurchase(chatId: number, tgId: string, card: Card): Promise<void> {
@@ -314,7 +313,6 @@ async function handleMessage(message: TgMessage): Promise<void> {
   }
 
   await replyJoke(chatId, tgId, from.username, text);
-  void dayKey;
 }
 
 async function handleCallback(query: TgCallbackQuery): Promise<void> {
