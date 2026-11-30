@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>КАБИЛЖОН — фарм голды на шутках</title>
+    <meta
+      name="description"
+      content="Телеграм-бот, который оценивает шутки, платит голдой и продаёт карточки."
+    />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #0b0b0f;
+        --panel: #14141c;
+        --line: #262633;
+        --text: #f2f2f7;
+        --muted: #8f8fa3;
+        --gold: #f5c451;
+        --gold-dim: #7a6123;
+        --accent: #8b5cf6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(circle at 15% -10%, rgba(139, 92, 246, 0.25), transparent 45%),
+          radial-gradient(circle at 85% 0%, rgba(245, 196, 81, 0.16), transparent 40%);
+        background-repeat: no-repeat;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 20px 72px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        font-size: 14px;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      .pill {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+      }
+      .hero {
+        margin: 44px 0 30px;
+      }
+      h1 {
+        font-size: clamp(32px, 7vw, 60px);
+        line-height: 0.98;
+        margin: 0 0 14px;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+      }
+      h1 span {
+        color: var(--gold);
+      }
+      .lead {
+        color: var(--muted);
+        font-size: clamp(15px, 2.2vw, 18px);
+        max-width: 620px;
+        line-height: 1.55;
+        margin: 0;
+      }
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+        background: var(--gold);
+        color: #1a1408;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 14px 22px;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .cta:hover {
+        filter: brightness(1.06);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin: 26px 0 8px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .panel h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .panel p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .panel em {
+        color: var(--text);
+        font-style: normal;
+      }
+      h2 {
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 46px 0 16px;
+        font-weight: 700;
+      }
+      .verdicts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+      .verdict {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+      }
+      .verdict b {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .verdict small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .v0 b {
+        color: #7a7a8c;
+      }
+      .v1 b {
+        color: #9aa0b5;
+      }
+      .v2 b {
+        color: #c9d2ff;
+      }
+      .v3 b {
+        color: var(--gold);
+      }
+      .v4 b {
+        color: #ffdf7e;
+        text-shadow: 0 0 18px rgba(245, 196, 81, 0.45);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        position: relative;
+        border-radius: 14px;
+        padding: 14px 12px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        text-align: center;
+        overflow: hidden;
+      }
+      .card .emoji {
+        font-size: 34px;
+        line-height: 1.2;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .card .name {
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+      }
+      .card .price {
+        color: var(--gold);
+        font-size: 12px;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .card .tag {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding-top: 7px;
+        width: 100%;
+      }
+      .card.legendary {
+        border-color: rgba(245, 196, 81, 0.45);
+        box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.12) inset, 0 12px 40px -22px rgba(245, 196, 81, 0.9);
+      }
+      .card.epic {
+        border-color: rgba(139, 92, 246, 0.45);
+      }
+      .card.rare {
+        border-color: rgba(56, 189, 248, 0.35);
+      }
+      .cmd {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        color: var(--text);
+      }
+      .cmd-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: 14px;
+      }
+      .cmd-row:last-child {
+        border-bottom: 0;
+      }
+      .cmd-row span:last-child {
+        color: var(--muted);
+        text-align: right;
+      }
+      footer {
+        margin-top: 54px;
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+      footer a {
+        color: var(--muted);
+      }
+      @media (max-width: 480px) {
+        .cards {
+          grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand"><img src="/assets/icon.svg" alt="" />КАБИЛЖОН</div>
+        <div class="pill">telegram bot · фарм голды</div>
+      </header>
+
+      <section class="hero">
+        <h1>Шути.<br /><span>Получай голду.</span></h1>
+        <p class="lead">
+          Бот оценивает шутки от 0 до 100. Слабая — «койчу, братан». Сильная — «дада, братан» и
+          голда на карточки. Никаких ставок, только панчи.
+        </p>
+        <a class="cta" href="https://t.me/qiwiknaxui_bot">Открыть бота →</a>
+      </section>
+
+      <div class="grid2">
+        <div class="panel">
+          <h3>Коч братан</h3>
+          <p>
+            2019, баня, слово <em>«койчу»</em> — «перестань, братан». Так бот отвечает на шутку,
+            которая не зашла.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Голда</h3>
+          <p>
+            «Дада» кто-то услышал как <em>«голда»</em>. Теперь это валюта. Единственная, что тут
+            есть.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Кабилжон</h3>
+          <p>
+            Персонаж, который всё это засемплил, надел цепь и открыл магазин карточек.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Комару</h3>
+          <p>
+            Кот-манчкин: коротколапый, <em>служит в армии</em>, любит бананчики. Эпическая карточка.
+          </p>
+        </div>
+      </div>
+
+      <h2>Вердикты</h2>
+      <div class="verdicts">
+        <div class="verdict v0">
+          <b>0–19 · койчу, братан</b>
+          <small>это не шутка, это шум из бани</small>
+        </div>
+        <div class="verdict v1">
+          <b>20–49 · ну такое</b>
+          <small>смешно процентов на тридцать</small>
+        </div>
+        <div class="verdict v2">
+          <b>50–74 · норм, братан</b>
+          <small>панч есть, но он тихий</small>
+        </div>
+        <div class="verdict v3">
+          <b>75–89 · дада, братан</b>
+          <small>вот это уже фонк</small>
+        </div>
+        <div class="verdict v4">
+          <b>90–100 · голда!</b>
+          <small>это надо семплить</small>
+        </div>
+      </div>
+
+      <h2>Карточки</h2>
+      <div class="cards">
+        <div class="card legendary">
+          <span class="emoji">🎧</span>
+          <div class="name">КАБИЛЖОН</div>
+          <div class="price">1500</div>
+          <div class="tag">легендарная</div>
+        </div>
+        <div class="card legendary">
+          <span class="emoji">🧖</span>
+          <div class="name">КОЧ БРАТАН</div>
+          <div class="price">1500</div>
+          <div class="tag">легендарная</div>
+        </div>
+        <div class="card epic">
+          <span class="emoji">🪙</span>
+          <div class="name">ГОЛДА</div>
+          <div class="price">700</div>
+          <div class="tag">эпическая</div>
+        </div>
+        <div class="card epic">
+          <span class="emoji">🐱</span>
+          <div class="name">КОМАРУ</div>
+          <div class="price">700</div>
+          <div class="tag">эпическая</div>
+        </div>
+        <div class="card rare">
+          <span class="emoji">🐹</span>
+          <div class="name">ХОМЯК</div>
+          <div class="price">300</div>
+          <div class="tag">редкая</div>
+        </div>
+        <div class="card rare">
+          <span class="emoji">🍌</span>
+          <div class="name">БАНАНЧИКИ</div>
+          <div class="price">300</div>
+          <div class="tag">редкая</div>
+        </div>
+        <div class="card rare">
+          <span class="emoji">🪣</span>
+          <div class="name">БАНЯ</div>
+          <div class="price">300</div>
+          <div class="tag">редкая</div>
+        </div>
+        <div class="card rare">
+          <span class="emoji">📼</span>
+          <div class="name">ФОНК</div>
+          <div class="price">300</div>
+          <div class="tag">редкая</div>
+        </div>
+        <div class="card">
+          <span class="emoji">🍚</span>
+          <div class="name">ПЛОВ</div>
+          <div class="price">120</div>
+          <div class="tag">обычная</div>
+        </div>
+        <div class="card">
+          <span class="emoji">🚗</span>
+          <div class="name">ТОЙОТА</div>
+          <div class="price">120</div>
+          <div class="tag">обычная</div>
+        </div>
+      </div>
+
+      <h2>Команды</h2>
+      <div class="panel">
+        <div class="cmd-row"><span class="cmd">/start</span><span>интро и 150 голды</span></div>
+        <div class="cmd-row"><span class="cmd">/shop</span><span>магазин карточек</span></div>
+        <div class="cmd-row"><span class="cmd">/pack</span><span>случайная карточка за 350</span></div>
+        <div class="cmd-row"><span class="cmd">/cards</span><span>коллекция</span></div>
+        <div class="cmd-row"><span class="cmd">/top</span><span>топ-10 по голде</span></div>
+        <div class="cmd-row"><span class="cmd">/daily</span><span>бонус и стрик</span></div>
+        <div class="cmd-row"><span class="cmd">/lore</span><span>откуда мемы</span></div>
+      </div>
+
+      <footer>
+        <span>Шутка — просто сообщение в чат. Лимит: 25 шуток в день.</span>
+        <a href="https://t.me/qiwiknaxui_bot">@qiwiknaxui_bot</a>
+      </footer>
+    </div>
+  </body>
+</html>

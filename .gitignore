@@ -1,0 +1,19 @@
+node_modules/
+
+# local env and Vercel project link
+.env
+.env*
+!.env.example
+.vercel
+
+# firebase / gcp credentials and local tooling state
+.firebase_sa.json
+.gcp_token
+.gcp_project
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+.DS_Store
+*.log
