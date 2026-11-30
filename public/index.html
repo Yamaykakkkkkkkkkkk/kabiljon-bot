@@ -8,7 +8,7 @@
       name="description"
       content="Телеграм-бот, который оценивает шутки, платит голдой и продаёт карточки."
     />
-    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0b0f"/><circle cx="32" cy="32" r="19" fill="none" stroke="%23f5c451" stroke-width="3"/><text x="32" y="32" dy="0.35em" text-anchor="middle" font-size="26" font-weight="800" fill="%23f5c451">Г</text></svg>" />
     <style>
       :root {
         --bg: #0b0b0f;
@@ -57,9 +57,8 @@
         letter-spacing: 0.08em;
         font-size: 14px;
       }
-      .brand img {
-        width: 30px;
-        height: 30px;
+      .brand svg {
+        display: block;
       }
       .pill {
         font-size: 12px;
@@ -275,7 +274,14 @@
   <body>
     <div class="wrap">
       <header>
-        <div class="brand"><img src="/assets/icon.svg" alt="" />КАБИЛЖОН</div>
+        <div class="brand">
+          <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+            <circle cx="32" cy="32" r="19" fill="none" stroke="#f5c451" stroke-width="3" />
+            <circle cx="32" cy="32" r="14" fill="#f5c451" fill-opacity="0.12" />
+            <text x="32" y="32" dy="0.35em" text-anchor="middle" font-size="24" font-weight="800" fill="#f5c451">Г</text>
+          </svg>
+          КАБИЛЖОН
+        </div>
         <div class="pill">telegram bot · фарм голды</div>
       </header>
 
