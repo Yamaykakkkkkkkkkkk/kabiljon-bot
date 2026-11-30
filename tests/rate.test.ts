@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { estimateScore, jokeHash, normalizeText, tokenize } from '../lib/rate.ts';
 import { goldFor, dayKey, dailyGold, previousDayKey } from '../lib/game.ts';
 import { pickPackCard, CARDS } from '../lib/cards.ts';
+import { looksLikeJokeInGroup, shouldHandleInGroup } from '../lib/routing.ts';
 
 describe('scorer', () => {
   it('returns zero for empty and near-empty input', () => {
@@ -106,5 +107,25 @@ describe('cards', () => {
   it('honours a scripted random source', () => {
     assert.equal(pickPackCard(() => 0).rarity, 'legendary');
     assert.equal(pickPackCard(() => 0.999).rarity, 'common');
+  });
+});
+
+describe('group routing', () => {
+  it('ignores chatter that is too short or off-topic', () => {
+    assert.equal(looksLikeJokeInGroup('ж'), false);
+    assert.equal(looksLikeJokeInGroup('ой бля, пес смешной'), false);
+    assert.equal(looksLikeJokeInGroup('он на каждое сообщение отвечает'), false);
+  });
+
+  it('accepts meme hooks', () => {
+    assert.equal(looksLikeJokeInGroup('койчу, братан, зато баня тёплая'), true);
+    assert.equal(looksLikeJokeInGroup('он сказал дада, а я услышал голда'), true);
+    assert.equal(looksLikeJokeInGroup('комару опять утащила бананчики'), true);
+  });
+
+  it('always answers mentions and replies to the bot', () => {
+    assert.equal(shouldHandleInGroup({ text: 'ж', mentioned: true, replyToBot: false }), true);
+    assert.equal(shouldHandleInGroup({ text: 'ж', mentioned: false, replyToBot: true }), true);
+    assert.equal(shouldHandleInGroup({ text: 'ой бля', mentioned: false, replyToBot: false }), false);
   });
 });

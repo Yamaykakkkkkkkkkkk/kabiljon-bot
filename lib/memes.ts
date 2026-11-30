@@ -111,6 +111,20 @@ export function rollEvent(rand: () => number = Math.random): GameEvent | null {
   return EVENTS[Math.floor(rand() * EVENTS.length)] ?? null;
 }
 
+// Words that make a group message look like a joke attempt, not chatter.
+export const GROUP_HOOKS = [
+  'коч',
+  'койчу',
+  'голда',
+  'дада',
+  'кабилжон',
+  'комару',
+  'бананчик',
+  'манчкин',
+  'хомяк',
+  'фонк',
+];
+
 export const TEXTS = {
   help: [
     '<b>КАК ИГРАТЬ</b>',
@@ -155,4 +169,12 @@ export const TEXTS = {
   dailyAlready: 'сегодня уже забирал. приходи завтра, братан',
   dailyOk: 'дада! {amount} голды. стрик: {streak}',
   emptyTop: 'пока никто не шутил. будь первым, братан',
+  joined: [
+    '<b>КАБИЛЖОН ЗАШЁЛ В ЧАТ</b>',
+    '',
+    'В группе я молчу, пока меня не позовут: команда, реплай на меня или шутка со словами',
+    'вроде «койчу» и «голда».',
+    '',
+    '/help — как играть · /shop — магазин',
+  ].join('\n'),
 };

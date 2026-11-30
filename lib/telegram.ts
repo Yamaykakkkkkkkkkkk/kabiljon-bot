@@ -18,6 +18,21 @@ function botToken(): string {
   return token;
 }
 
+export interface BotIdentity {
+  id: number;
+  username?: string;
+}
+
+let identity: BotIdentity | null = null;
+
+// Cached per warm instance: used to detect mentions and replies to the bot.
+export async function getMe(): Promise<BotIdentity | null> {
+  if (identity) return identity;
+  const me = await tgCall<BotIdentity>('getMe', {});
+  if (me) identity = me;
+  return me;
+}
+
 export async function tgCall<T>(method: string, payload: Record<string, unknown>): Promise<T | null> {
   const response = await fetch(`https://api.telegram.org/bot${botToken()}/${method}`, {
     method: 'POST',

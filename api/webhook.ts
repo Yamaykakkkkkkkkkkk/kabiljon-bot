@@ -24,7 +24,8 @@ import {
 import { MAX_JOKE_LENGTH, PACK_PRICE } from '../lib/game.ts';
 import { LORE, TEXTS, pickRoast, rollEvent, tierFor } from '../lib/memes.ts';
 import { estimateScore, jokeHash } from '../lib/rate.ts';
-import { answerCallbackQuery, sendMessage, type InlineButton } from '../lib/telegram.ts';
+import { shouldHandleInGroup } from '../lib/routing.ts';
+import { answerCallbackQuery, getMe, sendMessage, type InlineButton } from '../lib/telegram.ts';
 
 export const config = { maxDuration: 30 };
 
@@ -44,10 +45,12 @@ interface TgUser {
   id: number;
   username?: string;
   first_name?: string;
+  is_bot?: boolean;
 }
 
 interface TgChat {
   id: number;
+  type?: string;
 }
 
 interface TgMessage {
@@ -55,6 +58,8 @@ interface TgMessage {
   from?: TgUser;
   chat: TgChat;
   text?: string;
+  new_chat_members?: TgUser[];
+  reply_to_message?: { message_id: number; from?: TgUser };
 }
 
 interface TgCallbackQuery {
@@ -296,21 +301,41 @@ async function handleCommand(chatId: number, tgId: string, username: string | un
 
 async function handleMessage(message: TgMessage): Promise<void> {
   const from = message.from;
-  if (!from) return;
+  if (!from || from.is_bot) return;
+
+  const bot = await getMe();
+  const botId = bot?.id ?? 0;
+  const botUsername = bot?.username?.toLowerCase();
   const chatId = message.chat.id;
   const tgId = String(from.id);
+  const isPrivate = !message.chat.type || message.chat.type === 'private';
+
+  if (message.new_chat_members?.some((member) => member.id === botId)) {
+    await sendMessage(chatId, TEXTS.joined, { reply_markup: mainKeyboard() });
+    return;
+  }
+
   const text = message.text?.trim() ?? '';
+  const mentioned = Boolean(botUsername && text.toLowerCase().includes(`@${botUsername}`));
+  const replyToBot = message.reply_to_message?.from?.id === botId;
+  const addressed = isPrivate || mentioned || replyToBot;
 
   if (!text) {
-    await sendMessage(chatId, TEXTS.notText);
+    if (addressed) await sendMessage(chatId, TEXTS.notText);
     return;
   }
 
-  const match = /^\/([a-zA-Z_]+)(?:@[\w_]+)?\s*([\s\S]*)$/.exec(text);
+  const match = /^\/([a-zA-Z_]+)(?:@([\w_]+))?\s*([\s\S]*)$/.exec(text);
   if (match) {
-    await handleCommand(chatId, tgId, from.username, match[1]!.toLowerCase(), match[2] ?? '');
+    const target = match[2]?.toLowerCase();
+    // A command addressed to another bot is not ours.
+    if (target && target !== botUsername) return;
+    await handleCommand(chatId, tgId, from.username, match[1]!.toLowerCase(), match[3] ?? '');
     return;
   }
+
+  // In groups the bot keeps quiet until it is addressed or the message looks like a joke.
+  if (!isPrivate && !addressed && !shouldHandleInGroup({ text, mentioned, replyToBot: false })) return;
 
   await replyJoke(chatId, tgId, from.username, text);
 }
