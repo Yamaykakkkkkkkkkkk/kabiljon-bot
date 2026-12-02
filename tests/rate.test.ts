@@ -15,10 +15,10 @@ describe('scorer', () => {
 
   it('keeps the score inside 0..100 and integer', () => {
     const samples = [
-      'койчу, братан, зато баня тёплая — а он веник забыл',
+      'коч, братан, зато баня тёплая — а он веник забыл',
       'АААААААААААА БРАТАН АААААА',
       'шел по улице увидел собаку она сказала гав и я понял жизнь',
-      'баня, койчу, дада, голда, кабилжон, комару, бананчик, хомяк, фонк — всё в одном',
+      'баня, коч, голда, голда, кабилжон, комару, бананчик, хомяк, фонк — всё в одном',
     ];
     for (const sample of samples) {
       const { score } = estimateScore(sample);
@@ -29,12 +29,12 @@ describe('scorer', () => {
 
   it('rewards meme awareness', () => {
     const plain = estimateScore('вчера был в гостях и ел очень много разных салатов весь вечер').score;
-    const meme = estimateScore('вчера был в бане, братан, и там опять началось это койчу').score;
+    const meme = estimateScore('вчера был в бане, братан, и там опять началось это коч').score;
     assert.ok(meme > plain, `meme ${meme} should beat plain ${plain}`);
   });
 
   it('rewards the misheard payoff', () => {
-    const withPayoff = estimateScore('он сказал дада, а я услышал голда и сразу купил карточку').score;
+    const withPayoff = estimateScore('он сказал голда, а я услышал голда и сразу купил карточку').score;
     const withoutPayoff = estimateScore('он сказал вчера что пойдёт домой и сразу купил карточку').score;
     assert.ok(withPayoff > withoutPayoff);
   });
@@ -46,24 +46,24 @@ describe('scorer', () => {
   });
 
   it('punishes repeating a previous joke', () => {
-    const joke = 'баня, койчу братан, зато веник был свежий и пар хороший';
+    const joke = 'баня, коч братан, зато веник был свежий и пар хороший';
     const fresh = estimateScore(joke, []).score;
     const repeated = estimateScore(joke, [joke]).score;
-    const similar = estimateScore(joke, ['баня, койчу братан, зато веник был свежий и пар хороший!']).score;
+    const similar = estimateScore(joke, ['баня, коч братан, зато веник был свежий и пар хороший!']).score;
     assert.ok(repeated < fresh, `repeated ${repeated} should be worse than fresh ${fresh}`);
     assert.ok(similar <= fresh);
   });
 
   it('gives a strong known-good joke a high score', () => {
-    const { score } = estimateScore('койчу, братан, зато баня тёплая — а он веник забыл, теперь парится сам');
+    const { score } = estimateScore('коч, братан, зато баня тёплая — а он веник забыл, теперь парится сам');
     assert.ok(score >= 80, `expected >= 80, got ${score}`);
   });
 
   it('normalizes text for hashing', () => {
     assert.equal(normalizeText('  Привет, ЁЖ!  '), 'привет еж');
-    assert.deepEqual(tokenize('Койчу, братан!'), ['койчу', 'братан']);
-    assert.equal(jokeHash('Койчу, братан!'), jokeHash('койчу братан'));
-    assert.notEqual(jokeHash('койчу братан'), jokeHash('койчу братан 2'));
+    assert.deepEqual(tokenize('коч, братан!'), ['коч', 'братан']);
+    assert.equal(jokeHash('коч, братан!'), jokeHash('коч братан'));
+    assert.notEqual(jokeHash('коч братан'), jokeHash('коч братан 2'));
   });
 });
 
@@ -118,8 +118,8 @@ describe('group routing', () => {
   });
 
   it('accepts meme hooks', () => {
-    assert.equal(looksLikeJokeInGroup('койчу, братан, зато баня тёплая'), true);
-    assert.equal(looksLikeJokeInGroup('он сказал дада, а я услышал голда'), true);
+    assert.equal(looksLikeJokeInGroup('коч, братан, зато баня тёплая'), true);
+    assert.equal(looksLikeJokeInGroup('он сказал голда, а я услышал голда'), true);
     assert.equal(looksLikeJokeInGroup('комару опять утащила бананчики'), true);
   });
 

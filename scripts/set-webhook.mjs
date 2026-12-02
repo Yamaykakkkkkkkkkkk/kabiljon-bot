@@ -43,7 +43,7 @@ await call('setMyCommands', {
 });
 
 await call('setMyShortDescription', {
-  short_description: 'Оцениваю шутки, плачу голдой. Слабо — койчу, братан. Сильно — дада, братан.',
+  short_description: 'Оцениваю шутки, плачу голдой. Слабо — коч, братан. Сильно — голда, братан.',
 });
 
 await call('getWebhookInfo', {});

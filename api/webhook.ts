@@ -110,7 +110,7 @@ function introText(gold: number): string {
     '<b>КАБИЛЖОН НА СВЯЗИ, БРАТАН</b>',
     '',
     'Пиши шутку одним сообщением — я оценю её от 0 до 100.',
-    'Слабо — «койчу, братан». Сильно — «дада, братан» и голда.',
+    'Слабо — «коч, братан». Сильно — «голда, братан» и голда.',
     '',
     `У тебя уже <b>${gold}</b> голды. Голда — это карточки в магазине.`,
     '',
@@ -134,7 +134,7 @@ async function replyJoke(
   const { score } = estimateScore(text, history);
 
   if (score === 0) {
-    await sendMessage(chatId, `<b>КОЙЧУ, БРАТАН</b>\n<i>${TEXTS.tooShort}</i>`);
+    await sendMessage(chatId, `<b>коч, БРАТАН</b>\n<i>${TEXTS.tooShort}</i>`);
     return;
   }
 
